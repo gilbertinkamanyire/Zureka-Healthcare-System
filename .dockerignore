@@ -1,0 +1,7 @@
+.git
+**/.git
+**/__pycache__
+**/*.pyc
+**/node_modules
+frappe_docke
+.DS_Store

@@ -1,0 +1,9 @@
+frappe_docke/
+Dockerfile.fast
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+*.tar
+*.log
+.env
+.DS_Store

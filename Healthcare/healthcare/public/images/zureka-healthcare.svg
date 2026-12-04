@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Zureka HealthCare</title>
+  <rect width="128" height="128" rx="28" fill="#12334A"/>
+  <path d="M53 24h22v29h29v22H75v29H53V75H24V53h29z" fill="#C9A23F"/>
+  <circle cx="92" cy="36" r="9" fill="#fff"/>
+</svg>
