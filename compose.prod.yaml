@@ -98,8 +98,8 @@ services:
   backend:
     <<: *backend_defaults
     environment:
-      GUNICORN_THREADS: 4
-      GUNICORN_WORKERS: 2
+      GUNICORN_THREADS: 2
+      GUNICORN_WORKERS: 1
       GUNICORN_TIMEOUT: 120
       FORWARDED_ALLOW_IPS: "*"
 
