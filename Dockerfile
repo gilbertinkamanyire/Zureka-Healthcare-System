@@ -20,7 +20,9 @@ RUN cd /home/frappe/frappe-bench/apps/erpnext && yarn install && \
 
 RUN cd /home/frappe/frappe-bench && \
     echo '{"socketio_port": 9000}' > sites/common_site_config.json && \
-    bench build --app erpnext --app healthcare && \
+    cd /home/frappe/frappe-bench/apps/frappe && node esbuild --production --apps erpnext,healthcare && \
+    cd /home/frappe/frappe-bench/apps/healthcare/patient_portal && yarn build && \
+    cd /home/frappe/frappe-bench && \
     echo '{}' > sites/common_site_config.json && \
     mv /home/frappe/frappe-bench/sites/assets /home/frappe/frappe-bench/assets && \
     chmod -R g=u /home/frappe/frappe-bench/apps /home/frappe/frappe-bench/assets /home/frappe/frappe-bench/sites
