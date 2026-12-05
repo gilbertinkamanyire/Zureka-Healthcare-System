@@ -48,13 +48,14 @@ jobs:
 
   deploy-sivehost:
     needs: build-and-push
-    if: ${{ secrets.VPS_HOST != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
+        if: ${{ secrets.VPS_HOST != '' }}
         uses: actions/checkout@v4
 
       - name: Copy compose.prod.yaml to SiveHost VPS
+        if: ${{ secrets.VPS_HOST != '' }}
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -65,6 +66,7 @@ jobs:
           target: "/opt/zureka-healthcare"
 
       - name: Pull latest image, restart stack, and migrate on SiveHost VPS
+        if: ${{ secrets.VPS_HOST != '' }}
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
