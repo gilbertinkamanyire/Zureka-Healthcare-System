@@ -6,7 +6,8 @@ import requests
 from frappe import _
 
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemma-4-26b-a4b-it"
+FALLBACK_MODELS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-2.5-flash"]
 
 
 def _require_admin():
@@ -239,25 +240,28 @@ def _execute_tool(name, args):
 
 
 def _call_gemini(api_key, payload, model=DEFAULT_MODEL):
-	if api_key.startswith("AQ."):
-		url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
-	else:
-		url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-	resp = requests.post(
-		url,
-		params={"key": api_key},
-		json=payload,
-		timeout=45,
-	)
-	if resp.status_code >= 400:
+	models_to_try = [model] + [m for m in FALLBACK_MODELS if m != model]
+	last_error = None
+	for candidate_model in models_to_try:
+		url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate_model}:generateContent"
+		resp = requests.post(
+			url,
+			params={"key": api_key},
+			json=payload,
+			timeout=45,
+		)
+		if resp.status_code < 400:
+			return resp.json()
 		try:
 			err = resp.json().get("error", {})
 			msg = err.get("message") or resp.text
 		except Exception:
 			msg = resp.text
-		frappe.throw(_("Gemini API error ({0}): {1}").format(resp.status_code, msg))
-	return resp.json()
+		last_error = f"({resp.status_code}) {msg}"
+		if resp.status_code in (404, 429, 503):
+			continue
+		break
+	frappe.throw(_("AI API error: {0}").format(last_error or "Unknown error"))
 
 
 @frappe.whitelist()
@@ -345,7 +349,7 @@ def analyze(prompt, department=None, history=None):
 
 		function_calls = [p["functionCall"] for p in parts if "functionCall" in p]
 		if not function_calls:
-			text_parts = [p.get("text", "") for p in parts if "text" in p]
+			text_parts = [p.get("text", "") for p in parts if "text" in p and not p.get("thought")]
 			return {
 				"reply": "\n".join(text_parts).strip() or "No response generated.",
 				"tools_used": tools_used,
