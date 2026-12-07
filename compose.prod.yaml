@@ -102,6 +102,7 @@ services:
       GUNICORN_WORKERS: 1
       GUNICORN_TIMEOUT: 120
       FORWARDED_ALLOW_IPS: "*"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
   frontend:
     <<: *customizable_image

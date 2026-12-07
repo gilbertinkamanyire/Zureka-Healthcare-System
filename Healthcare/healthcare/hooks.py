@@ -305,4 +305,7 @@ company_data_to_be_ignored = [
 	"Healthcare Service Unit",
 ]
 
-after_migrate = ["healthcare.setup.hide_framework_desktop_icon"]
+after_migrate = [
+	"healthcare.setup.hide_framework_desktop_icon",
+	"healthcare.api.demo_data.seed_demo_data_if_empty",
+]
