@@ -2098,3 +2098,9 @@ def remove_portal_settings_menu_items():
 	menu_items = frappe.get_hooks("standard_portal_menu_items", app_name="healthcare")
 	for item in menu_items:
 		frappe.db.delete("Portal Menu Item", item)
+
+
+def hide_framework_desktop_icon():
+	"""Hide the built-in Frappe Framework folder icon from the Desk apps screen."""
+	if frappe.db.exists("DocType", "Desktop Icon") and frappe.db.exists("Desktop Icon", "Framework"):
+		frappe.db.set_value("Desktop Icon", "Framework", "hidden", 1, update_modified=False)
