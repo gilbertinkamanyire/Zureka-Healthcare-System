@@ -93,7 +93,6 @@ services:
         else
           echo "Site frontend already exists, skipping creation.";
         fi
-        bench --site frontend set-config host_name "https://zurekacare.zurekasolutions.com";
     restart: "no"
 
   backend:
