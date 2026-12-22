@@ -989,3 +989,11 @@ body.frappe-login,
 		max-height: calc(100vh - 0.5rem);
 	}
 }
+
+/* Hide built-in Frappe Framework folder/icon on Desk / Apps screen */
+.desktop-icon[data-name="Framework"],
+.icon-wrapper[data-name="Framework"],
+[data-app-name="frappe"][data-name="Framework"],
+.app-icon-wrapper[data-name="Framework"] {
+	display: none !important;
+}
