@@ -86,3 +86,9 @@ jobs:
             docker compose -f compose.prod.yaml up -d --force-recreate --remove-orphans
             docker compose -f compose.prod.yaml exec -T backend bench --site frontend migrate
             docker compose -f compose.prod.yaml exec -T backend bench --site frontend clear-cache
+            if command -v caddy >/dev/null 2>&1 && [ -f /etc/caddy/Caddyfile ]; then
+              if ! grep -q "zurekacare.zurekasolutions.com" /etc/caddy/Caddyfile; then
+                printf '\nzurekacare.zurekasolutions.com {\n    reverse_proxy 127.0.0.1:8081\n}\n' | sudo tee -a /etc/caddy/Caddyfile >/dev/null || printf '\nzurekacare.zurekasolutions.com {\n    reverse_proxy 127.0.0.1:8081\n}\n' >> /etc/caddy/Caddyfile
+              fi
+              sudo systemctl reload caddy || systemctl reload caddy || caddy reload --config /etc/caddy/Caddyfile || true
+            fi
