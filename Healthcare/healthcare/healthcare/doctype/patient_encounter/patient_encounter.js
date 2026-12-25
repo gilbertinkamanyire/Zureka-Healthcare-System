@@ -105,9 +105,18 @@ frappe.ui.form.on("Patient Encounter", {
 			);
 
 			if (frm.doc.patient) {
-				frm.add_custom_button(__("AI Clinical Scribe & CDS"), function () {
+				const $ai_btn = frm.add_custom_button(__("Ask AI Scribe & CDS"), function () {
 					open_cds_scribe_dialog(frm);
 				});
+				$ai_btn
+					.removeClass("btn-default")
+					.addClass("btn-primary")
+					.css({
+						background: "#111c30",
+						color: "#f2d06b",
+						"border-color": "#c9a23f",
+						"font-weight": "600",
+					});
 			}
 
 			if (
