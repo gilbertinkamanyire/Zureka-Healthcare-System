@@ -104,6 +104,12 @@ frappe.ui.form.on("Patient Encounter", {
 				__("View"),
 			);
 
+			if (frm.doc.patient) {
+				frm.add_custom_button(__("AI Clinical Scribe & CDS"), function () {
+					open_cds_scribe_dialog(frm);
+				});
+			}
+
 			if (
 				frm.doc.docstatus == 1 &&
 				frm.doc.drug_prescription &&
@@ -1038,3 +1044,59 @@ frappe.ui.form.on("Patient Encounter Diagnosis", {
 		remove_codes(frm, cdt, cdn);
 	},
 });
+
+function open_cds_scribe_dialog(frm) {
+	const d = new frappe.ui.Dialog({
+		title: __("AI Clinical Decision Support & Medical Scribe"),
+		size: "large",
+		fields: [
+			{
+				label: __("Operational Phase"),
+				fieldname: "phase",
+				fieldtype: "Select",
+				options: [
+					"Auto",
+					"Phase 1: Pre-Consultation & History Synthesis",
+					"Phase 2: Encounter Capture & Assessment",
+					"Phase 3: Post-Lab Review & Treatment Proposal",
+				].join("\n"),
+				default: "Auto",
+			},
+			{
+				label: __("Consultation Transcript / Clinical Notes (Optional)"),
+				fieldname: "notes",
+				fieldtype: "Small Text",
+				description: __("Paste live consultation transcript or clinical notes for SOAP capture and assessment."),
+			},
+			{
+				fieldname: "output_html",
+				fieldtype: "HTML",
+			},
+		],
+		primary_action_label: __("Run Clinical Analysis"),
+		primary_action(values) {
+			const $out = d.get_field("output_html").$wrapper;
+			$out.html(
+				`<div class="text-muted p-3">${__("Synthesizing patient record, vitals, encounters, and lab results...")}</div>`
+			);
+			frappe.call({
+				method: "healthcare.api.cds_scribe.analyze_encounter",
+				args: {
+					patient: frm.doc.patient,
+					encounter: frm.doc.__islocal ? "" : frm.doc.name,
+					phase: values.phase || "Auto",
+					notes: values.notes || "",
+				},
+				callback(r) {
+					const reply = r.message?.reply || __("No output generated.");
+					$out.html(`
+						<div class="p-3 mt-2 rounded" style="max-height: 420px; overflow-y: auto; background: #fffdf7; border: 1px solid rgba(201,162,63,0.45); line-height: 1.6;">
+							${frappe.markdown(reply)}
+						</div>
+					`);
+				},
+			});
+		},
+	});
+	d.show();
+}

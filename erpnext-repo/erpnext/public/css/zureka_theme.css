@@ -997,3 +997,10 @@ body.frappe-login,
 .app-icon-wrapper[data-name="Framework"] {
 	display: none !important;
 }
+
+.desktop-container .icons .icon-link,
+.desktop-container .icons .icon-link img {
+	border-radius: 22% !important;
+	overflow: hidden !important;
+	object-fit: cover !important;
+}

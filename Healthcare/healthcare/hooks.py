@@ -23,7 +23,7 @@ add_to_apps_screen = [
 # ------------------
 # include js, css files in header of desk.html
 app_include_css = ["healthcare.bundle.css", "/assets/healthcare/css/zureka_theme.css"]
-app_include_js = "healthcare.bundle.js"
+app_include_js = ["healthcare.bundle.js", "/assets/healthcare/js/zureka_desktop.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/healthcare/css/healthcare.css"
