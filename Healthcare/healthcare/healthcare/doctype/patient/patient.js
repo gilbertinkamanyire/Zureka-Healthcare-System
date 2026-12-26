@@ -50,6 +50,7 @@ frappe.ui.form.on('Patient', {
 				}, __('Create'));
 				frm.toggle_enable(['customer'], 0);
 			}
+			render_patient_ai_scribe(frm);
 			frappe.contacts.render_address_and_contact(frm);
 			erpnext.utils.set_party_dashboard_indicators(frm);
 		} else {
@@ -153,5 +154,109 @@ let invoice_registration = function (frm) {
 				}
 			}
 		}
+	});
+};
+
+let render_patient_ai_scribe = function (frm) {
+	const field = frm.fields_dict['ai_clinical_scribe_html'];
+	if (!field || !field.$wrapper) return;
+
+	const roles = frappe.user_roles || [];
+	const allowed =
+		frappe.session.user === 'Administrator' ||
+		roles.some((r) => ['System Manager', 'Physician', 'Healthcare Administrator', 'Nursing User'].includes(r));
+
+	if (!allowed) {
+		field.$wrapper.html(
+			`<div class="alert alert-warning">${__('Clinical Decision Support & AI Scribe is restricted to authorized clinical staff.')}</div>`
+		);
+		return;
+	}
+
+	field.$wrapper.html(`
+		<div class="frappe-card p-4" style="border-left: 4px solid #c9a23f;">
+			<div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+				<div>
+					<h5 style="margin:0; font-weight:600;">${__('AI Clinical Decision Support & Medical Scribe')}</h5>
+					<div class="text-muted small">${__('Decision support only — proposals require attending physician review and sign-off.')}</div>
+				</div>
+				<div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+					<select class="form-control form-control-sm zureka-cds-phase" style="width: 260px;">
+						<option value="Auto">${__('Auto (Match Available Data)')}</option>
+						<option value="Phase 1: Pre-Consultation & History Synthesis">${__('Phase 1: Pre-Consultation & History')}</option>
+						<option value="Phase 2: Encounter Capture & Assessment">${__('Phase 2: Encounter Capture (SOAP)')}</option>
+						<option value="Phase 3: Post-Lab Review & Treatment Proposal">${__('Phase 3: Post-Lab Review & Treatment')}</option>
+					</select>
+					<button type="button" class="btn btn-sm btn-default zureka-cds-copy" style="display:none;">${__('Copy Output')}</button>
+				</div>
+			</div>
+
+			<div class="d-flex flex-wrap mb-3" style="gap: 6px;">
+				<button type="button" class="btn btn-xs btn-default zureka-cds-quick" data-phase="Phase 1: Pre-Consultation & History Synthesis">${__('1. Pre-Consult Summary & Vitals')}</button>
+				<button type="button" class="btn btn-xs btn-default zureka-cds-quick" data-phase="Phase 2: Encounter Capture & Assessment">${__('2. Generate SOAP & Lab Proposals')}</button>
+				<button type="button" class="btn btn-xs btn-default zureka-cds-quick" data-phase="Phase 3: Post-Lab Review & Treatment Proposal">${__('3. Post-Lab Review & Meds Proposal')}</button>
+			</div>
+
+			<div class="form-group mb-3">
+				<label class="small text-muted">${__('Live Consultation Transcript / Clinical Notes (Optional)')}</label>
+				<textarea class="form-control zureka-cds-notes" rows="3" placeholder="${__('Paste audio-to-text transcript or typed clinical notes for SOAP capture and assessment...')}"></textarea>
+			</div>
+
+			<div class="mb-3">
+				<button type="button" class="btn btn-primary zureka-cds-run" style="background:#111c30;color:#f2d06b;border-color:#c9a23f;font-weight:600;">
+					${__('Run AI Clinical Analysis')}
+				</button>
+			</div>
+
+			<div class="zureka-cds-output p-3 rounded" style="min-height: 160px; max-height: 460px; overflow-y: auto; background: #fffdf7; border: 1px solid rgba(201,162,63,0.45); line-height: 1.6;">
+				<div class="text-muted text-center py-4">${__('Select a phase or click "Run AI Clinical Analysis" to synthesize this patient\'s EHR, vitals, encounters, and lab results.')}</div>
+			</div>
+		</div>
+	`);
+
+	const $wrap = field.$wrapper;
+	const $phase = $wrap.find('.zureka-cds-phase');
+	const $notes = $wrap.find('.zureka-cds-notes');
+	const $run = $wrap.find('.zureka-cds-run');
+	const $copy = $wrap.find('.zureka-cds-copy');
+	const $out = $wrap.find('.zureka-cds-output');
+	let lastReply = '';
+
+	function runAnalysis(overridePhase) {
+		const selectedPhase = overridePhase || $phase.val() || 'Auto';
+		if (overridePhase) $phase.val(overridePhase);
+
+		$run.prop('disabled', true).text(__('Analyzing...'));
+		$out.html(`<div class="text-muted p-3">${__('Synthesizing patient record, vitals, previous encounters, and lab tests...')}</div>`);
+
+		frappe.call({
+			method: 'healthcare.api.cds_scribe.analyze_encounter',
+			args: {
+				patient: frm.doc.name,
+				phase: selectedPhase,
+				notes: $notes.val() || '',
+			},
+			callback: function (r) {
+				lastReply = r.message?.reply || __('No clinical output generated.');
+				$out.html(frappe.markdown(lastReply));
+				$copy.show();
+			},
+			error: function () {
+				$out.html(`<div class="text-danger p-3">${__('Unable to complete AI analysis. Check API key and server logs.')}</div>`);
+			},
+			always: function () {
+				$run.prop('disabled', false).text(__('Run AI Clinical Analysis'));
+			},
+		});
+	}
+
+	$run.on('click', () => runAnalysis());
+	$wrap.find('.zureka-cds-quick').on('click', function () {
+		runAnalysis($(this).attr('data-phase'));
+	});
+	$copy.on('click', () => {
+		if (!lastReply) return;
+		frappe.utils.copy_to_clipboard(lastReply);
+		frappe.show_alert({ message: __('Clinical summary copied.'), indicator: 'green' });
 	});
 };

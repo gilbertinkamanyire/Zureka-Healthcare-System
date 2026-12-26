@@ -70,7 +70,9 @@
   "alcohol_current_use",
   "column_break_32",
   "surrounding_factors",
-  "other_risk_factors"
+  "other_risk_factors",
+  "ai_clinical_scribe_tab",
+  "ai_clinical_scribe_html"
  ],
  "fields": [
   {
@@ -500,6 +502,16 @@
    "fieldtype": "Link",
    "label": "Country",
    "options": "Country"
+  },
+  {
+   "fieldname": "ai_clinical_scribe_tab",
+   "fieldtype": "Tab Break",
+   "label": "AI Clinical Scribe"
+  },
+  {
+   "fieldname": "ai_clinical_scribe_html",
+   "fieldtype": "HTML",
+   "label": "AI Clinical Scribe & CDS"
   }
  ],
  "icon": "fa fa-user",
