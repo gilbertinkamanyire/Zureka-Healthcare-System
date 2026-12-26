@@ -343,12 +343,8 @@ frappe.pages["zureka-ai-analyst"].on_page_load = function (wrapper) {
 		$quick.append($btn);
 	});
 
-	function formatTime(ts) {
-		try {
-			return frappe.datetime.str_to_user(ts) || ts;
-		} catch (e) {
-			return ts || "";
-		}
+	function formatTime() {
+		return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 	}
 
 	function renderChat(scrollToLatest) {
@@ -489,7 +485,7 @@ frappe.pages["zureka-ai-analyst"].on_page_load = function (wrapper) {
 			autoResizeInput();
 		}
 
-		const nowLabel = formatTime(frappe.datetime.now_time().slice(0, 5));
+		const nowLabel = formatTime();
 		state.history.push({ role: "user", text, time: nowLabel });
 		state.loading = true;
 		renderChat(true);
@@ -509,7 +505,7 @@ frappe.pages["zureka-ai-analyst"].on_page_load = function (wrapper) {
 						role: "assistant",
 						text: r.message.reply,
 						tools: r.message.tools_used || [],
-						time: formatTime(frappe.datetime.now_time().slice(0, 5)),
+						time: formatTime(),
 					});
 				}
 				renderChat(true);

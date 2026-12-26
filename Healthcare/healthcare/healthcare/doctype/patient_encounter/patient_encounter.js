@@ -1055,35 +1055,64 @@ frappe.ui.form.on("Patient Encounter Diagnosis", {
 });
 
 function open_cds_scribe_dialog(frm) {
+	const choices = [
+		{
+			label: __("Phase 1: Patient Summary, Allergies & Previous Encounters"),
+			phase: "Phase 1: Pre-Consultation & History Synthesis",
+			task: "Patient Summary, Allergies & Previous Encounters",
+		},
+		{
+			label: __("Phase 1: Vital Signs Analysis & Red Flags"),
+			phase: "Phase 1: Pre-Consultation & History Synthesis",
+			task: "Vital Signs Analysis & Red Flags",
+		},
+		{
+			label: __("Phase 2: Structured Clinical Note (SOAP)"),
+			phase: "Phase 2: Encounter Capture & Assessment",
+			task: "Structured Clinical Note (SOAP)",
+		},
+		{
+			label: __("Phase 2: Propose Clarifying Follow-Up Questions (3-5)"),
+			phase: "Phase 2: Encounter Capture & Assessment",
+			task: "Clarifying Follow-Up Questions (3-5)",
+		},
+		{
+			label: __("Phase 2: Propose Diagnostic / Lab Tests"),
+			phase: "Phase 2: Encounter Capture & Assessment",
+			task: "Proposed Diagnostic & Lab Tests",
+		},
+		{
+			label: __("Phase 3: Interpret Submitted Lab Test Results"),
+			phase: "Phase 3: Post-Lab Review & Treatment Proposal",
+			task: "Results Interpretation",
+		},
+		{
+			label: __("Phase 3: Propose Medication (Allergy Checked) & Follow-Up Plan"),
+			phase: "Phase 3: Post-Lab Review & Treatment Proposal",
+			task: "Proposed Prescription (Medication) & Follow-Up Plan",
+		},
+	];
+
 	const d = new frappe.ui.Dialog({
 		title: __("AI Clinical Decision Support & Medical Scribe"),
 		size: "large",
 		fields: [
 			{
-				label: __("Operational Phase"),
-				fieldname: "phase",
+				label: __("Choose Clinical Question / Analysis"),
+				fieldname: "clinical_choice",
 				fieldtype: "Select",
-				options: [
-					"Auto",
-					"Phase 1: Pre-Consultation & History Synthesis",
-					"Phase 2: Encounter Capture & Assessment",
-					"Phase 3: Post-Lab Review & Treatment Proposal",
-				].join("\n"),
-				default: "Auto",
-			},
-			{
-				label: __("Consultation Transcript / Clinical Notes (Optional)"),
-				fieldname: "notes",
-				fieldtype: "Small Text",
-				description: __("Paste live consultation transcript or clinical notes for SOAP capture and assessment."),
+				options: choices.map((c) => c.label).join("\n"),
+				default: choices[0].label,
+				reqd: 1,
 			},
 			{
 				fieldname: "output_html",
 				fieldtype: "HTML",
 			},
 		],
-		primary_action_label: __("Run Clinical Analysis"),
+		primary_action_label: __("Run Selected Analysis"),
 		primary_action(values) {
+			const picked = choices.find((c) => c.label === values.clinical_choice) || choices[0];
 			const $out = d.get_field("output_html").$wrapper;
 			$out.html(
 				`<div class="text-muted p-3">${__("Synthesizing patient record, vitals, encounters, and lab results...")}</div>`
@@ -1093,8 +1122,8 @@ function open_cds_scribe_dialog(frm) {
 				args: {
 					patient: frm.doc.patient,
 					encounter: frm.doc.__islocal ? "" : frm.doc.name,
-					phase: values.phase || "Auto",
-					notes: values.notes || "",
+					phase: picked.phase,
+					notes: `Requested Focus: ${picked.task}`,
 				},
 				callback(r) {
 					const reply = r.message?.reply || __("No output generated.");

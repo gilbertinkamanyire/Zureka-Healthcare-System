@@ -7,7 +7,7 @@ from frappe import _
 
 
 DEFAULT_MODEL = "gemma-4-26b-a4b-it"
-FALLBACK_MODELS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-2.5-flash"]
+FALLBACK_MODELS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-3.5-flash-lite", "gemini-flash-latest"]
 
 
 def _require_admin():
@@ -44,7 +44,7 @@ def _safe_group_count(doctype, group_field, filters=None, limit=25):
 		return frappe.get_all(
 			doctype,
 			filters=filters or {},
-			fields=[group_field, "count(name) as total"],
+			fields=[group_field, {"COUNT": "*", "as": "total"}],
 			group_by=group_field,
 			order_by="total desc",
 			limit_page_length=limit,
