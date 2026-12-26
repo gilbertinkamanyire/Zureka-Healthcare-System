@@ -70,7 +70,7 @@
 							padding: 10px 16px;
 							border-radius: 999px;
 							background: #111c30;
-							color: #f2d06b;
+							color: #ffffff !important;
 							border: 1.5px solid #c9a23f;
 							box-shadow: 0 8px 22px rgba(11, 19, 34, 0.28);
 							font-size: 13px;

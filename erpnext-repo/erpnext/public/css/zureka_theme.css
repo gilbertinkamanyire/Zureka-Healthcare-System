@@ -152,12 +152,18 @@ header.navbar,
 .search-dialog .search-sidebar,
 .bg-primary,
 .bg-info,
+.bg-dark,
 .badge-info,
+.btn-dark,
 .btn-secondary-dark,
 #alert-container .alert,
 .desk-alert,
 .toast,
-.tooltip-inner {
+.tooltip-inner,
+.modal-header.bg-primary,
+.modal-header.bg-dark,
+#zureka-floating-ask-ai,
+.zureka-navy-bg {
 	color: #ffffff !important;
 }
 
@@ -168,8 +174,20 @@ header.navbar,
 .form-sidebar *:not(.icon):not(.icon *),
 .bg-primary *,
 .bg-info *,
+.bg-dark *,
 .badge-info *,
-.btn-secondary-dark * {
+.btn-dark *,
+.btn-secondary-dark *,
+#alert-container .alert *,
+.desk-alert *,
+.toast *,
+.tooltip-inner *,
+#zureka-floating-ask-ai *,
+.zureka-navy-bg *,
+.zureka-cds-run,
+.zureka-cds-run *,
+.zureka-ask-ai-btn,
+.zureka-ask-ai-btn * {
 	color: #ffffff !important;
 }
 
@@ -1003,4 +1021,28 @@ body.frappe-login,
 	border-radius: 22% !important;
 	overflow: hidden !important;
 	object-fit: cover !important;
+}
+
+.page-head .btn.zureka-ask-ai-btn,
+.page-head .btn.zureka-ask-ai-btn *,
+.zureka-ask-ai-btn,
+.zureka-ask-ai-btn * {
+	background-color: #111c30 !important;
+	border-color: #c9a23f !important;
+	color: #ffffff !important;
+	stroke: #ffffff !important;
+}
+
+#alert-container .alert,
+.desk-alert,
+.toast {
+	background-color: #111c30 !important;
+	border-color: #c9a23f !important;
+	color: #ffffff !important;
+}
+
+#alert-container .alert *,
+.desk-alert *,
+.toast * {
+	color: #ffffff !important;
 }

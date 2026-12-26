@@ -110,10 +110,10 @@ frappe.ui.form.on("Patient Encounter", {
 				});
 				$ai_btn
 					.removeClass("btn-default")
-					.addClass("btn-primary")
+					.addClass("btn-primary zureka-ask-ai-btn")
 					.css({
 						background: "#111c30",
-						color: "#f2d06b",
+						color: "#ffffff",
 						"border-color": "#c9a23f",
 						"font-weight": "600",
 					});

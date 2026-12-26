@@ -203,7 +203,7 @@ let render_patient_ai_scribe = function (frm) {
 			</div>
 
 			<div class="mb-3">
-				<button type="button" class="btn btn-primary zureka-cds-run" style="background:#111c30;color:#f2d06b;border-color:#c9a23f;font-weight:600;">
+				<button type="button" class="btn btn-primary zureka-cds-run" style="background:#111c30;color:#ffffff !important;border-color:#c9a23f;font-weight:600;">
 					${__('Run AI Clinical Analysis')}
 				</button>
 			</div>
